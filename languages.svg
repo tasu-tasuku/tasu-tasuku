@@ -80,12 +80,12 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 306.1088;
+      stroke-dashoffset: 317.4585;
   }
 }
 
 .slice-0 {
-  stroke: #b85a1c;
+  stroke: #43A047;
   stroke-dasharray: 471.2389;
   stroke-dashoffset: 471.2389;
   animation: draw-slice-0 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
@@ -97,7 +97,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 306.1088;
+      stroke-dashoffset: 317.4585;
   }
 }
 
@@ -112,12 +112,12 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 308.8803;
+      stroke-dashoffset: 318.4519;
   }
 }
 
 .slice-1 {
-  stroke: #43A047;
+  stroke: #b85a1c;
   stroke-dasharray: 471.2389;
   stroke-dashoffset: 471.2389;
   animation: draw-slice-1 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
@@ -129,7 +129,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 308.8803;
+      stroke-dashoffset: 318.4519;
   }
 }
 
@@ -144,7 +144,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 415.7326;
+      stroke-dashoffset: 419.8816;
   }
 }
 
@@ -161,7 +161,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 415.7326;
+      stroke-dashoffset: 419.8816;
   }
 }
 
@@ -176,7 +176,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 430.5335;
+      stroke-dashoffset: 428.4910;
   }
 }
 
@@ -193,7 +193,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 430.5335;
+      stroke-dashoffset: 428.4910;
   }
 }
 
@@ -208,12 +208,12 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 458.8912;
+      stroke-dashoffset: 436.0884;
   }
 }
 
 .slice-4 {
-  stroke: #bd3b24;
+  stroke: #bd532b;
   stroke-dasharray: 471.2389;
   stroke-dashoffset: 471.2389;
   animation: draw-slice-4 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
@@ -225,7 +225,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 458.8912;
+      stroke-dashoffset: 436.0884;
   }
 }
 
@@ -240,7 +240,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 436.0481;
+      stroke-dashoffset: 435.8231;
   }
 }
 
@@ -257,7 +257,7 @@
       stroke-dashoffset: 471.2389;
   }
   to {
-      stroke-dashoffset: 436.0481;
+      stroke-dashoffset: 435.8231;
   }
 }
 
@@ -278,7 +278,7 @@
 }
 
 .bar-0 {
-  fill: #3f6a8a;
+  fill: #bd532b;
   transform-origin: 570px 0;
   animation: grow-bar-0 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
 }
@@ -298,7 +298,7 @@
 }
 
 .bar-1 {
-  fill: #43A047;
+  fill: #3f6a8a;
   transform-origin: 570px 0;
   animation: grow-bar-1 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
 }
@@ -318,7 +318,7 @@
 }
 
 .bar-2 {
-  fill: #bd532b;
+  fill: #43A047;
   transform-origin: 570px 0;
   animation: grow-bar-2 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
 }
@@ -326,6 +326,26 @@
 .bar-pattern-2 {
   transform-origin: 570px 0;
   animation: grow-bar-2 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
+}
+
+@keyframes grow-bar-3 {
+  from {
+      transform: scaleX(0);
+  }
+  to {
+      transform: scaleX(1);
+  }
+}
+
+.bar-3 {
+  fill: #0073b8;
+  transform-origin: 570px 0;
+  animation: grow-bar-3 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
+}
+
+.bar-pattern-3 {
+  transform-origin: 570px 0;
+  animation: grow-bar-3 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
 }
 
 </style>
@@ -390,45 +410,45 @@
 <text x="15" y="29" class="font-serif main-title">LANGUAGE DISTRIBUTION &amp; RECENT ACTIVITY</text>
 <line x1="15" y1="40" x2="785" y2="40" stroke="var(--border)" stroke-width="0.75" />
 <text x="40" y="68" class="font-serif sub-title">I. OVERALL LANGUAGE USAGE</text>
-<circle class="slice-0" cx="145" cy="185" r="75" fill="none" stroke="#b85a1c" stroke-width="26" stroke-linecap="butt" transform="rotate(-90.00 145 185)"></circle>
-<circle class="slice-pattern-0" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-0)" stroke-width="26" stroke-linecap="butt" transform="rotate(-90.00 145 185)" role="img" aria-label="Jupyter Notebook: 35.0%" tabindex="0"><title>Jupyter Notebook: 35.0%</title></circle>
-<circle class="slice-1" cx="145" cy="185" r="75" fill="none" stroke="#43A047" stroke-width="26" stroke-linecap="butt" transform="rotate(36.15 145 185)"></circle>
-<circle class="slice-pattern-1" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-1)" stroke-width="26" stroke-linecap="butt" transform="rotate(36.15 145 185)" role="img" aria-label="TeX: 34.5%" tabindex="0"><title>TeX: 34.5%</title></circle>
-<circle class="slice-2" cx="145" cy="185" r="75" fill="none" stroke="#2a4e7c" stroke-width="26" stroke-linecap="butt" transform="rotate(160.18 145 185)"></circle>
-<circle class="slice-pattern-2" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-2)" stroke-width="26" stroke-linecap="butt" transform="rotate(160.18 145 185)" role="img" aria-label="C++: 11.8%" tabindex="0"><title>C++: 11.8%</title></circle>
-<circle class="slice-3" cx="145" cy="185" r="75" fill="none" stroke="#3f6a8a" stroke-width="26" stroke-linecap="butt" transform="rotate(202.59 145 185)"></circle>
-<circle class="slice-pattern-3" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-3)" stroke-width="26" stroke-linecap="butt" transform="rotate(202.59 145 185)" role="img" aria-label="Python: 8.6%" tabindex="0"><title>Python: 8.6%</title></circle>
-<circle class="slice-4" cx="145" cy="185" r="75" fill="none" stroke="#bd3b24" stroke-width="26" stroke-linecap="butt" transform="rotate(233.68 145 185)"></circle>
-<circle class="slice-pattern-4" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-4)" stroke-width="26" stroke-linecap="butt" transform="rotate(233.68 145 185)" role="img" aria-label="Swift: 2.6%" tabindex="0"><title>Swift: 2.6%</title></circle>
-<circle class="slice-5" cx="145" cy="185" r="75" fill="none" stroke="#718096" stroke-width="26" stroke-linecap="butt" transform="rotate(243.12 145 185)"></circle>
+<circle class="slice-0" cx="145" cy="185" r="75" fill="none" stroke="#43A047" stroke-width="26" stroke-linecap="butt" transform="rotate(-90.00 145 185)"></circle>
+<circle class="slice-pattern-0" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-0)" stroke-width="26" stroke-linecap="butt" transform="rotate(-90.00 145 185)" role="img" aria-label="TeX: 32.6%" tabindex="0"><title>TeX: 32.6%</title></circle>
+<circle class="slice-1" cx="145" cy="185" r="75" fill="none" stroke="#b85a1c" stroke-width="26" stroke-linecap="butt" transform="rotate(27.48 145 185)"></circle>
+<circle class="slice-pattern-1" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-1)" stroke-width="26" stroke-linecap="butt" transform="rotate(27.48 145 185)" role="img" aria-label="Jupyter Notebook: 32.4%" tabindex="0"><title>Jupyter Notebook: 32.4%</title></circle>
+<circle class="slice-2" cx="145" cy="185" r="75" fill="none" stroke="#2a4e7c" stroke-width="26" stroke-linecap="butt" transform="rotate(144.20 145 185)"></circle>
+<circle class="slice-pattern-2" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-2)" stroke-width="26" stroke-linecap="butt" transform="rotate(144.20 145 185)" role="img" aria-label="C++: 10.9%" tabindex="0"><title>C++: 10.9%</title></circle>
+<circle class="slice-3" cx="145" cy="185" r="75" fill="none" stroke="#3f6a8a" stroke-width="26" stroke-linecap="butt" transform="rotate(183.43 145 185)"></circle>
+<circle class="slice-pattern-3" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-3)" stroke-width="26" stroke-linecap="butt" transform="rotate(183.43 145 185)" role="img" aria-label="Python: 9.1%" tabindex="0"><title>Python: 9.1%</title></circle>
+<circle class="slice-4" cx="145" cy="185" r="75" fill="none" stroke="#bd532b" stroke-width="26" stroke-linecap="butt" transform="rotate(216.09 145 185)"></circle>
+<circle class="slice-pattern-4" cx="145" cy="185" r="75" fill="none" stroke="url(#pat-4)" stroke-width="26" stroke-linecap="butt" transform="rotate(216.09 145 185)" role="img" aria-label="MATLAB: 7.5%" tabindex="0"><title>MATLAB: 7.5%</title></circle>
+<circle class="slice-5" cx="145" cy="185" r="75" fill="none" stroke="#718096" stroke-width="26" stroke-linecap="butt" transform="rotate(242.94 145 185)"></circle>
 <circle cx="145" cy="185" r="88" fill="none" stroke="var(--slice-border)" stroke-width="1.5"/>
 <circle cx="145" cy="185" r="62" fill="none" stroke="var(--slice-border)" stroke-width="1.5"/>
 <g class="fade-in"><text x="145" y="180" text-anchor="middle" class="font-serif label-text" style="font-weight: bold;">Languages</text><text x="145" y="197" text-anchor="middle" class="font-serif val-text" style="font-style: italic;">All-Time</text></g>
-<g class="fade-in"><rect x="245" y="100" width="10" height="10" rx="1" fill="#b85a1c" />
+<g class="fade-in"><rect x="245" y="100" width="10" height="10" rx="1" fill="#43A047" />
 <rect x="245" y="100" width="10" height="10" rx="1" fill="url(#pat-0)" stroke="var(--text-muted)" stroke-width="0.25"/>
-<text x="263" y="108" class="font-sans label-text">Jupyter</text>
-<text x="263" y="121" class="font-sans label-text">Notebook</text>
-<text x="390" y="114" text-anchor="end" class="font-mono val-text">35.0%</text>
+<text x="263" y="108" class="font-sans label-text">TeX</text>
+<text x="390" y="108" text-anchor="end" class="font-mono val-text">32.6%</text>
 </g>
-<g class="fade-in"><rect x="245" y="138" width="10" height="10" rx="1" fill="#43A047" />
-<rect x="245" y="138" width="10" height="10" rx="1" fill="url(#pat-1)" stroke="var(--text-muted)" stroke-width="0.25"/>
-<text x="263" y="146" class="font-sans label-text">TeX</text>
-<text x="390" y="146" text-anchor="end" class="font-mono val-text">34.5%</text>
+<g class="fade-in"><rect x="245" y="126" width="10" height="10" rx="1" fill="#b85a1c" />
+<rect x="245" y="126" width="10" height="10" rx="1" fill="url(#pat-1)" stroke="var(--text-muted)" stroke-width="0.25"/>
+<text x="263" y="134" class="font-sans label-text">Jupyter</text>
+<text x="263" y="147" class="font-sans label-text">Notebook</text>
+<text x="390" y="140" text-anchor="end" class="font-mono val-text">32.4%</text>
 </g>
 <g class="fade-in"><rect x="245" y="164" width="10" height="10" rx="1" fill="#2a4e7c" />
 <rect x="245" y="164" width="10" height="10" rx="1" fill="url(#pat-2)" stroke="var(--text-muted)" stroke-width="0.25"/>
 <text x="263" y="172" class="font-sans label-text">C++</text>
-<text x="390" y="172" text-anchor="end" class="font-mono val-text">11.8%</text>
+<text x="390" y="172" text-anchor="end" class="font-mono val-text">10.9%</text>
 </g>
 <g class="fade-in"><rect x="245" y="190" width="10" height="10" rx="1" fill="#3f6a8a" />
 <rect x="245" y="190" width="10" height="10" rx="1" fill="url(#pat-3)" stroke="var(--text-muted)" stroke-width="0.25"/>
 <text x="263" y="198" class="font-sans label-text">Python</text>
-<text x="390" y="198" text-anchor="end" class="font-mono val-text">8.6%</text>
+<text x="390" y="198" text-anchor="end" class="font-mono val-text">9.1%</text>
 </g>
-<g class="fade-in"><rect x="245" y="216" width="10" height="10" rx="1" fill="#bd3b24" />
+<g class="fade-in"><rect x="245" y="216" width="10" height="10" rx="1" fill="#bd532b" />
 <rect x="245" y="216" width="10" height="10" rx="1" fill="url(#pat-4)" stroke="var(--text-muted)" stroke-width="0.25"/>
-<text x="263" y="224" class="font-sans label-text">Swift</text>
-<text x="390" y="224" text-anchor="end" class="font-mono val-text">2.6%</text>
+<text x="263" y="224" class="font-sans label-text">MATLAB</text>
+<text x="390" y="224" text-anchor="end" class="font-mono val-text">7.5%</text>
 </g>
 <g class="fade-in"><rect x="245" y="242" width="10" height="10" rx="1" fill="#718096" />
 <text x="263" y="250" class="font-sans label-text">Other</text>
@@ -444,14 +464,17 @@
 <line x1="712.5" y1="85" x2="712.5" y2="292" stroke="var(--grid)" stroke-width="0.75" />
 <line x1="760.0" y1="85" x2="760.0" y2="292" stroke="var(--grid)" stroke-width="0.75" />
 <text x="760.0" y="80" text-anchor="middle" class="font-mono val-text" style="font-size: 9px;">100%</text>
-<g><text x="420" y="112" text-anchor="start" class="font-sans label-text">Python</text><text x="555" y="112" text-anchor="end" class="font-mono val-text fade-in">56.2%</text><rect class="bar-0" x="570" y="102" width="106.71" height="12" rx="1" fill="#3f6a8a" />
-<rect class="bar-pattern-0" x="570" y="102" width="106.71" height="12" rx="1" fill="url(#pat-3)" role="img" aria-label="Python: 56.2%" tabindex="0"><title>Python: 56.2%</title></rect>
+<g><text x="420" y="112" text-anchor="start" class="font-sans label-text">MATLAB</text><text x="555" y="112" text-anchor="end" class="font-mono val-text fade-in">64.5%</text><rect class="bar-0" x="570" y="102" width="122.46" height="12" rx="1" fill="#bd532b" />
+<rect class="bar-pattern-0" x="570" y="102" width="122.46" height="12" rx="1" fill="url(#pat-4)" role="img" aria-label="MATLAB: 64.5%" tabindex="0"><title>MATLAB: 64.5%</title></rect>
 </g>
-<g><text x="420" y="148" text-anchor="start" class="font-sans label-text">TeX</text><text x="555" y="148" text-anchor="end" class="font-mono val-text fade-in">36.9%</text><rect class="bar-1" x="570" y="138" width="70.04" height="12" rx="1" fill="#43A047" />
-<rect class="bar-pattern-1" x="570" y="138" width="70.04" height="12" rx="1" fill="url(#pat-1)" role="img" aria-label="TeX: 36.9%" tabindex="0"><title>TeX: 36.9%</title></rect>
+<g><text x="420" y="148" text-anchor="start" class="font-sans label-text">Python</text><text x="555" y="148" text-anchor="end" class="font-mono val-text fade-in">20.8%</text><rect class="bar-1" x="570" y="138" width="39.57" height="12" rx="1" fill="#3f6a8a" />
+<rect class="bar-pattern-1" x="570" y="138" width="39.57" height="12" rx="1" fill="url(#pat-3)" role="img" aria-label="Python: 20.8%" tabindex="0"><title>Python: 20.8%</title></rect>
 </g>
-<g><text x="420" y="184" text-anchor="start" class="font-sans label-text">MATLAB</text><text x="555" y="184" text-anchor="end" class="font-mono val-text fade-in">7.0%</text><rect class="bar-2" x="570" y="174" width="13.25" height="12" rx="1" fill="#bd532b" />
-<rect class="bar-pattern-2" x="570" y="174" width="13.25" height="12" rx="1" fill="url(#pat-5)" role="img" aria-label="MATLAB: 7.0%" tabindex="0"><title>MATLAB: 7.0%</title></rect>
+<g><text x="420" y="184" text-anchor="start" class="font-sans label-text">TeX</text><text x="555" y="184" text-anchor="end" class="font-mono val-text fade-in">14.2%</text><rect class="bar-2" x="570" y="174" width="26.98" height="12" rx="1" fill="#43A047" />
+<rect class="bar-pattern-2" x="570" y="174" width="26.98" height="12" rx="1" fill="url(#pat-0)" role="img" aria-label="TeX: 14.2%" tabindex="0"><title>TeX: 14.2%</title></rect>
+</g>
+<g><text x="420" y="220" text-anchor="start" class="font-sans label-text">Perl</text><text x="555" y="220" text-anchor="end" class="font-mono val-text fade-in">0.5%</text><rect class="bar-3" x="570" y="210" width="2.00" height="12" rx="1" fill="#0073b8" />
+<rect class="bar-pattern-3" x="570" y="210" width="2.00" height="12" rx="1" fill="url(#pat-5)" role="img" aria-label="Perl: 0.5%" tabindex="0"><title>Perl: 0.5%</title></rect>
 </g>
 <line x1="15" y1="315" x2="785" y2="315" stroke="var(--border)" stroke-width="0.75" />
 <text x="15" y="333" class="font-serif note-text" style="font-style: italic;">* Note: All-time language distribution is measured by bytes of code. Recent activity reflects repositories pushed to within the last 60 days.</text>
