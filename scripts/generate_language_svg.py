@@ -1,15 +1,11 @@
 """
-Generate a unified language distribution SVG chart from GitHub repositories.
-Concept: Academic Editorial with Color-Universal Design (Pattern fills for accessibility)
-Customization: Transparent background & distinct patterns for colorblind-friendly identification.
+Generate a GitHub-style language card SVG from GitHub repositories.
 
-Output: languages.svg (800 × 360 px)
-- Left: Overall language distribution (donut chart + legend)
-- Right: Recent language distribution (horizontal bar chart + grid)
-
-Design system:
-- Font: Georgia/Serif for headers/notes, system-ui/monospace for data.
-- Accessible patterns used alongside the refined color palette.
+Output: languages.svg (800 × 310 px, transparent around the cards, light/dark aware)
+- Large card: languages of recently pushed repositories (headline + stacked bar)
+- Small card: overall language distribution (ring)
+- A language keeps the same color and pattern in both cards. Patterns tell apart
+  languages whose GitHub colors are alike (e.g. Jupyter Notebook and MATLAB).
 
 Note / 表記:
 This script was created or updated with the assistance of an AI model.
@@ -20,7 +16,7 @@ from __future__ import annotations
 import html
 import math
 import os
-import hashlib
+import random
 from collections import defaultdict
 from datetime import datetime, timedelta
 
@@ -38,54 +34,87 @@ OUTPUT_SVG = os.path.join(REPO_ROOT, "languages.svg")
 INCLUDE_FORKS = False
 EXCLUDE_REPOS: list[str] = []
 
-# ── language colors (Academic Editorial palette) ────────────────────────────────
+# ── language colors (GitHub Linguist) ──────────────────────────────────────────
 LANG_COLORS: dict[str, str] = {
-    "Python":           "#3f6a8a",  # Steel Blue
-    "Jupyter Notebook": "#b85a1c",  # Terracotta
-    "Go":               "#2a8f9d",  # Sage Teal
-    "JavaScript":       "#c2ab25",  # Muted Ochre
-    "TypeScript":       "#2b5b84",  # Slate Blue
-    "Java":             "#a86c1e",  # Amber
-    "Kotlin":           "#5a3fa8",  # Muted Purple
-    "Swift":            "#bd3b24",  # Rust Red
-    "C":                "#6b7280",  # Cool Grey
-    "C++":              "#2a4e7c",  # Classic Navy
-    "MATLAB":           "#bd532b",  # Burnt Orange
-    "HTML":             "#b83e23",  # Terracotta Red
-    "CSS":              "#216a94",  # Ocean Blue
-    "Markdown":         "#1e3b70",  # Deep Indigo
-    "TeX":              "#43A047",
-    "ReStructuredText": "#5a7c8c",  # Blue Grey
-    "Ruby":             "#cc342d",
-    "PHP":              "#777bb3",
-    "Rust":             "#ce5a1e",
-    "R":                "#276dc3",
-    "Scala":            "#c22d40",
-    "Clojure":          "#63b132",
-    "Haskell":          "#5e5086",
-    "Lua":              "#2c3e70",
-    "Elixir":           "#4b275f",
-    "F#":               "#378bba",
-    "C#":               "#239120",
-    "VB.NET":           "#0078d4",
-    "Perl":             "#0073b8",
-    "Groovy":           "#4298b8",
-    "Dart":             "#01579b",
-    "Other":            "#718096",
+    "Python": "#3572A5",
+    "Jupyter Notebook": "#DA5B0B",
+    "Go": "#00ADD8",
+    "JavaScript": "#f1e05a",
+    "TypeScript": "#3178c6",
+    "Java": "#b07219",
+    "Kotlin": "#A97BFF",
+    "Swift": "#F05138",
+    "C": "#555555",
+    "C++": "#f34b7d",
+    "C#": "#7355dd",
+    "MATLAB": "#e16737",
+    "HTML": "#e34c26",
+    "CSS": "#663399",
+    "SCSS": "#c6538c",
+    "Markdown": "#083fa1",
+    "TeX": "#3D6117",
+    "Ruby": "#701516",
+    "PHP": "#4F5D95",
+    "Rust": "#dea584",
+    "R": "#198CE7",
+    "Scala": "#c22d40",
+    "Haskell": "#5e5086",
+    "Lua": "#000080",
+    "Elixir": "#8847B9",
+    "F#": "#b845fc",
+    "Perl": "#0298c3",
+    "Dart": "#00B4AB",
+    "Shell": "#89e051",
+    "PowerShell": "#012456",
+    "Batchfile": "#C1F12E",
+    "Makefile": "#427819",
+    "CMake": "#DA3434",
+    "Dockerfile": "#384d54",
+    "Julia": "#a270ba",
+    "Fortran": "#4d41b1",
+    "Vue": "#41b883",
+    "Svelte": "#ff3e00",
+    "Astro": "#ff5a03",
+    "Cuda": "#3A4E3A",
+    "Verilog": "#b2b7f8",
+    "VHDL": "#adb2cb",
+    "SystemVerilog": "#DAE1C2",
+    "Assembly": "#6E4C13",
+    "Processing": "#0096D8",
+    "GLSL": "#5686a5",
+    "Wolfram Language": "#dd1100",
+    "Objective-C": "#438eff",
+    "Zig": "#ec915c",
+    "Nix": "#7e7eff",
+    "Cython": "#fedf5b",
+}
+_FALLBACK_PALETTE = ["#1f9e89", "#d4a72c", "#bf3989", "#218bff", "#bc4c00", "#57ab5a"]
+_OTHER = ("#a5aeb8", "#7d8590")  # light, dark
+
+# ── patterns: (tile width, tile height, rotation, shape) ───────────────────────
+# Shapes are drawn twice: a dark edge first, then white on top.
+PATTERNS: dict[str, tuple[float, float, int, str]] = {
+    "stripes":    (6, 6, 45, '<path d="M3,0V6"/>'),
+    "dots":       (6, 6, 0, '<path d="M3,3h.01"/>'),
+    "grid":       (6, 6, 0, '<path d="M0,3H6M3,0V6"/>'),
+    "waves":      (8, 5, 0, '<path d="M-2,2.5Q0,.2 2,2.5T6,2.5T10,2.5"/>'),
+    "verticals":  (4.5, 6, 0, '<path d="M2.25,0V6"/>'),
+    "crosshatch": (6, 6, 45, '<path d="M0,3H6M3,0V6"/>'),
+    "checker":    (6, 6, 0, '<path d="M0,1.5H3M3,4.5H6"/>'),
+    "dashes":     (6, 8, -45, '<path d="M3,1V5"/>'),
+    "horizontals": (6, 4.5, 0, '<path d="M0,2.25H6"/>'),
+    "backslashes": (6, 6, -45, '<path d="M3,0V6"/>'),
+}
+_STROKES = {"dots": 2.6, "checker": 3, "grid": 1.1, "crosshatch": 1.1, "waves": 1.3}
+# Fixed patterns; any other language takes the next unused one. "Other" stays plain.
+LANG_PATTERNS: dict[str, str] = {
+    "TeX": "verticals",
+    "Jupyter Notebook": "dots",
+    "C++": "grid",
+    "Python": "waves",
+    "MATLAB": "stripes",
 }
 
-_FALLBACK_PALETTE = [
-    "#3f6a8a", "#a86c1e", "#2a8f9d", "#bd532b", "#5a3fa8",
-    "#6b7280", "#216a94", "#bd3b24", "#718096", "#c2ab25"
-]
-
-def _lang_color(lang: str) -> str:
-    if lang in LANG_COLORS:
-        return LANG_COLORS[lang]
-
-    digest = hashlib.md5(lang.encode("utf-8")).digest()
-    idx = digest[0] % len(_FALLBACK_PALETTE)
-    return _FALLBACK_PALETTE[idx]
 
 def _top_items(counter: dict, n: int = 5) -> list[tuple[str, int]]:
     ranked = sorted(counter.items(), key=lambda x: x[1], reverse=True)
@@ -98,428 +127,222 @@ def _top_items(counter: dict, n: int = 5) -> list[tuple[str, int]]:
     if rest > 0:
         top.append(("Other", rest))
     return top
-    
-def split_language_name(name: str) -> tuple[str, str | None]:
-    words = name.split()
 
-    if len(words) <= 1:
-        return name, None
 
-    if len(name) <= 12:
-        return name, None
+def _luminance(rgb: list[int]) -> float:
+    lin = [c / 255 / 12.92 if c / 255 <= 0.03928 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
 
-    mid = len(words) // 2
 
-    first = " ".join(words[:mid])
-    second = " ".join(words[mid:])
+def _readable(color: str, surface: str, minimum: float) -> str:
+    """Shift a color away from the surface until it reaches the contrast ratio."""
+    rgb = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    base = _luminance([int(surface[i:i + 2], 16) for i in (1, 3, 5)])
+    target = 255 if base < 0.5 else 0
+    for step in range(21):
+        mixed = [round(c + (target - c) * step / 20) for c in rgb]
+        hi, lo = sorted((_luminance(mixed), base), reverse=True)
+        if (hi + 0.05) / (lo + 0.05) >= minimum:
+            break
+    return "#%02x%02x%02x" % tuple(mixed)
 
-    return first, second
 
-def make_unified_svg(counts_all: dict, counts_recent: dict, outpath: str, days_back: int = 90) -> None:
-    total_all = sum(counts_all.values())
-    total_recent = sum(counts_recent.values())
+def _color_vars(langs: list[str]) -> tuple[dict[str, str], str, str]:
+    """Give every language a CSS variable; return the mapping and both themes' values."""
+    ref, light, dark, unknown = {}, [], [], 0
+    for i, lang in enumerate(langs):
+        ref[lang] = f"var(--c{i})"
+        if lang == "Other":
+            pair = _OTHER
+        else:
+            color = LANG_COLORS.get(lang)
+            if color is None:
+                color = _FALLBACK_PALETTE[unknown % len(_FALLBACK_PALETTE)]
+                unknown += 1
+            pair = (_readable(color, "#ffffff", 1.6), _readable(color, "#0d1117", 3.6))
+        light.append(f"--c{i}: {pair[0]};")
+        dark.append(f"--c{i}: {pair[1]};")
+    return ref, " ".join(light), " ".join(dark)
 
-    if total_all == 0:
-        svg = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" role="img">\n'
-            f'<style>\n'
-            f'  :root {{ --fg: #1a1a1a; }}\n'
-            f'  @media (prefers-color-scheme: dark) {{ :root {{ --fg: #f0f0f0; }} }}\n'
-            f'  text {{ font-family: Georgia, serif; fill: var(--fg); font-size: 14px; text-anchor: middle; }}\n'
-            f'</style>\n'
-            f'<text x="400" y="180">No language data found.</text>\n'
-            f'</svg>\n'
+
+def _assign_patterns(langs: list[str]) -> dict[str, str]:
+    assigned = {lang: LANG_PATTERNS[lang] for lang in langs if lang in LANG_PATTERNS}
+    free = [name for name in reversed(PATTERNS) if name not in assigned.values()]
+    for lang in langs:
+        if lang not in assigned and lang != "Other" and free:
+            assigned[lang] = free.pop()
+    return assigned
+
+
+def _pattern_defs(names: list[str]) -> str:
+    out = []
+    for name in names:
+        w, h, angle, shape = PATTERNS[name]
+        width = _STROKES.get(name, 1.8)
+        cap = ' stroke-linecap="round"' if name == "dots" else ""
+        out.append(
+            f'<pattern id="p-{name}" width="{w}" height="{h}" patternUnits="userSpaceOnUse" patternTransform="rotate({angle})">'
+            f'<g fill="none"{cap}><g stroke="#000" stroke-opacity=".22" stroke-width="{width + .9:g}">{shape}</g>'
+            f'<g stroke="#fff" stroke-opacity=".62" stroke-width="{width}">{shape}</g></g></pattern>'
         )
-        with open(outpath, "w") as f:
-            f.write(svg)
-        return
+    return "".join(out)
 
-    top_all = _top_items(counts_all, n=5)
-    top_recent = _top_items(counts_recent, n=5)
 
-    # 識別模様マッピング (1位〜5位に固有パターンを付与、Otherはプレーンにしてメリハリを定義)
-    # パターンの色はライト/ダーク双方のコントラストに対応可能な半透明の白/黒ベース
-    patterns_def = """
-    <defs>
-      <!-- Pattern 0: Stripe (斜線) -->
-      <pattern id="pat-0" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(255,255,255,0.4)" stroke-width="3" />
-        <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(0,0,0,0.15)" stroke-width="1" />
-      </pattern>
-      <!-- Pattern 1: Dots (水玉) -->
-      <pattern id="pat-1" width="8" height="8" patternUnits="userSpaceOnUse">
-        <circle cx="4" cy="4" r="2" fill="rgba(255,255,255,0.5)" />
-        <circle cx="4" cy="4" r="1" fill="rgba(0,0,0,0.2)" />
-      </pattern>
-      <!-- Pattern 2: Grid (格子) -->
-      <pattern id="pat-2" width="10" height="10" patternUnits="userSpaceOnUse">
-        <rect width="10" height="10" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" />
-        <rect width="10" height="10" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" />
-      </pattern>
-      <!-- Pattern 3: Wave (波線) -->
-      <pattern id="pat-3" width="12" height="6" patternUnits="userSpaceOnUse">
-        <path d="M 0 3 Q 3 0, 6 3 T 12 3" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" />
-        <path d="M 0 3 Q 3 0, 6 3 T 12 3" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="0.5" />
-      </pattern>
-      <!-- Pattern 4: Vertical Lines (縦縞) -->
-      <pattern id="pat-4" width="6" height="6" patternUnits="userSpaceOnUse">
-        <line x1="3" y1="0" x2="3" y2="6" stroke="rgba(255,255,255,0.4)" stroke-width="2" />
-        <line x1="3" y1="0" x2="3" y2="6" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" />
-      </pattern>
-      <!-- Pattern 5: Cross-hatch (格子斜線) -->
-      <pattern id="pat-5" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="8" y2="0" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" />
-        <line x1="0" y1="0" x2="8" y2="0" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" />
-        <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" />
-        <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" />
-      </pattern>
-      <!-- Pattern 6: Checker (市松) -->
-      <pattern id="pat-6" width="8" height="8" patternUnits="userSpaceOnUse">
-        <rect x="0" y="0" width="4" height="4" fill="rgba(255,255,255,0.45)" />
-        <rect x="4" y="4" width="4" height="4" fill="rgba(255,255,255,0.45)" />
-        <rect x="0" y="0" width="8" height="8" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="0.5" />
-      </pattern>
-      <!-- Pattern 7: Diagonal Dashes (破線斜め) -->
-      <pattern id="pat-7" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-dasharray="3,2" />
-        <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,0,0,0.15)" stroke-width="1" stroke-dasharray="3,2" />
-      </pattern>
-      <!-- Pattern 8: Horizontal Lines (横縞) -->
-      <pattern id="pat-8" width="6" height="6" patternUnits="userSpaceOnUse">
-        <line x1="0" y1="3" x2="6" y2="3" stroke="rgba(255,255,255,0.4)" stroke-width="2" />
-        <line x1="0" y1="3" x2="6" y2="3" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" />
-      </pattern>
-      <!-- Pattern 9: Diamond Grid (菱形格子) -->
-      <pattern id="pat-9" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="10" height="10" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1" />
-        <line x1="5" y1="0" x2="5" y2="10" stroke="rgba(0,0,0,0.15)" stroke-width="0.5" />
-      </pattern>
-    </defs>
-    """
+# ── drawing ────────────────────────────────────────────────────────────────────
+WIDTH, HEIGHT = 800, 310
+MAIN = (8, 8, 500, 294)    # x, y, width, height
+SIDE = (516, 8, 276, 294)
 
-    # 円グラフ(top_all)を基準にパターンIDを割り当て、円グラフに無い言語のみ
-    # 棒グラフ(top_recent)側で新しいパターンIDを追加で割り当てる
-    def _build_pattern_assignment(
-        primary_list: list[tuple[str, int]],
-        secondary_list: list[tuple[str, int]],
-        max_patterns: int = 10,
-    ) -> dict[str, str]:
-        assignment: dict[str, str] = {}
-        next_idx = 0
-        for lang, _ in primary_list:
-            if lang == "Other":
-                continue
-            if lang not in assignment and next_idx < max_patterns:
-                assignment[lang] = f"pat-{next_idx}"
-                next_idx += 1
-        for lang, _ in secondary_list:
-            if lang == "Other":
-                continue
-            if lang not in assignment and next_idx < max_patterns:
-                assignment[lang] = f"pat-{next_idx}"
-                next_idx += 1
-        return assignment
 
-    pattern_assignment = _build_pattern_assignment(top_all, top_recent)
-
-    svg_id = "language-analysis"
-    title_text = "LANGUAGE DISTRIBUTION & RECENT ACTIVITY"
-    desc_text = f"Donut chart shows overall language usage with patterns. Bar chart shows activity in the last {days_back} days."
-
-    grid_x0 = 570
-    grid_w = 190
-
-    donut_css = []
-    donut_circumference = 2 * math.pi * 75  # ~471.2389
-    
-    for i, (lang, size) in enumerate(top_all):
-        pct = size / total_all
-        length = pct * donut_circumference
-        offset = donut_circumference - length
-        color = _lang_color(lang)
-        donut_css.append(f"""
-@keyframes draw-slice-{i} {{
-  from {{
-      stroke-dashoffset: {donut_circumference:.4f};
-  }}
-  to {{
-      stroke-dashoffset: {offset:.4f};
-  }}
-}}
-
-.slice-{i} {{
-  stroke: {color};
-  stroke-dasharray: {donut_circumference:.4f};
-  stroke-dashoffset: {donut_circumference:.4f};
-  animation: draw-slice-{i} 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
-}}
-
-/* パターンオーバーレイ用のアニメーション */
-@keyframes draw-pattern-{i} {{
-  from {{
-      stroke-dashoffset: {donut_circumference:.4f};
-  }}
-  to {{
-      stroke-dashoffset: {offset:.4f};
-  }}
-}}
-
-.slice-pattern-{i} {{
-  stroke-dasharray: {donut_circumference:.4f};
-  stroke-dashoffset: {donut_circumference:.4f};
-  animation: draw-pattern-{i} 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
-}}
-""")
-
-    bar_css = []
-    for i, (lang, size) in enumerate(top_recent):
-        color = _lang_color(lang)
-        bar_css.append(f"""
-@keyframes grow-bar-{i} {{
-  from {{
-      transform: scaleX(0);
-  }}
-  to {{
-      transform: scaleX(1);
-  }}
-}}
-
-.bar-{i} {{
-  fill: {color};
-  transform-origin: {grid_x0}px 0;
-  animation: grow-bar-{i} 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
-}}
-
-.bar-pattern-{i} {{
-  transform-origin: {grid_x0}px 0;
-  animation: grow-bar-{i} 1.2s cubic-bezier(0.25,1,0.5,1) forwards;
-}}
-""")
-
-    css = f"""
-  :root {{
-    --fg: #1a1a1a;
-    --fg-muted: #555555;
-    --text-muted: #777777;
-    --border: #222222;
-    --grid: rgba(0, 0, 0, 0.05);
-    --slice-border: transparent;
-  }}
-  @media (prefers-color-scheme: dark) {{
-    :root {{
-      --fg: #f0f0f0;
-      --fg-muted: #a0a0a0;
-      --text-muted: #888888;
-      --border: #cccccc;
-      --grid: rgba(255, 255, 255, 0.06);
-      --slice-border: transparent;
-    }}
-  }}
-  
-  svg {{
-    background-color: transparent;
-  }}
-  
-  .font-serif {{
-    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
-  }}
-  .font-sans {{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  }}
-  .font-mono {{
-    font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
-  }}
-  
-  .main-title {{
-    font-size: 13px;
-    font-weight: bold;
-    fill: var(--fg);
-    letter-spacing: 0.06em;
-  }}
-  
-  .sub-title {{
-    font-size: 11px;
-    font-weight: bold;
-    fill: var(--fg-muted);
-    letter-spacing: 0.05em;
-  }}
-  
-  .label-text {{
-    font-size: 12px;
-    fill: var(--fg);
-  }}
-  
-  .val-text {{
-    font-size: 11px;
-    fill: var(--fg-muted);
-  }}
-  
-  .note-text {{
-    font-size: 9.5px;
-    fill: var(--text-muted);
-  }}
-  
-  @keyframes fade-in {{
-    from {{ opacity: 0; }}
-    to {{ opacity: 1; }}
-  }}
-  
-  .fade-in {{
-    opacity: 0;
-    animation: fade-in 0.8s ease-out 0.6s forwards;
-  }}
-  
-  {"".join(donut_css)}
-  {"".join(bar_css)}
-"""
-
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="{svg_id}-title {svg_id}-desc">',
-        f'<title id="{svg_id}-title">{html.escape(title_text)}</title>',
-        f'<desc id="{svg_id}-desc">{html.escape(desc_text)}</desc>',
-        f'<style>{css}</style>',
-        patterns_def,
-    ]
-
-    # ── Header ────────────────────────────────────────────────────────────────
-    parts.append(f'<line x1="15" y1="12" x2="785" y2="12" stroke="var(--border)" stroke-width="1.5" />')
-    parts.append(f'<text x="15" y="29" class="font-serif main-title">{html.escape(title_text)}</text>')
-    parts.append(f'<line x1="15" y1="40" x2="785" y2="40" stroke="var(--border)" stroke-width="0.75" />')
-
-    # ── Left Column: Donut Chart ──────────────────────────────────────────────
-    parts.append(f'<text x="40" y="68" class="font-serif sub-title">I. OVERALL LANGUAGE USAGE</text>')
-    
-    cx, cy = 145, 185
-    accumulated_pct = 0.0
-    for i, (lang, size) in enumerate(top_all):
-        pct = size / total_all
-        angle = -90.0 + (accumulated_pct * 360.0)
-        aria = html.escape(f"{lang}: {pct*100:.1f}%")
-        color = _lang_color(lang)
-        pat_id = pattern_assignment.get(lang)
-        
-        # 下地のソリッドカラーをレンダリング
-        parts.append(
-            f'<circle class="slice-{i}" cx="{cx}" cy="{cy}" r="75" fill="none" '
-            f'stroke="{color}" stroke-width="26" stroke-linecap="butt" '
-            f'transform="rotate({angle:.2f} {cx} {cy})">'
-            f'</circle>'
-        )
-        # 模様（パターン）を上からレイヤーとして重ねる
-        if pat_id:
-            parts.append(
-                f'<circle class="slice-pattern-{i}" cx="{cx}" cy="{cy}" r="75" fill="none" '
-                f'stroke="url(#{pat_id})" stroke-width="26" stroke-linecap="butt" '
-                f'transform="rotate({angle:.2f} {cx} {cy})" '
-                f'role="img" aria-label="{aria}" tabindex="0">'
-                f'<title>{aria}</title>'
-                f'</circle>'
-            )
-        accumulated_pct += pct
-
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="88" fill="none" stroke="var(--slice-border)" stroke-width="1.5"/>')
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="62" fill="none" stroke="var(--slice-border)" stroke-width="1.5"/>')
-
-    parts.append(
-        f'<g class="fade-in">'
-        f'<text x="{cx}" y="{cy - 5}" text-anchor="middle" class="font-serif label-text" style="font-weight: bold;">Languages</text>'
-        f'<text x="{cx}" y="{cy + 12}" text-anchor="middle" class="font-serif val-text" style="font-style: italic;">All-Time</text>'
-        f'</g>'
+def _card(name: str, box: tuple[int, int, int, int], glow: tuple[int, int, int], color: str) -> str:
+    x, y, w, h = box
+    cx, cy, r = glow
+    return (
+        f'<radialGradient id="glow-{name}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{r}">'
+        f'<stop style="stop-color: {color}" stop-opacity="1"/><stop offset="1" style="stop-color: {color}" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'<rect class="card" x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{h - 1}" rx="6"/>'
+        f'<rect class="glow-{name}" x="{x + 1}" y="{y + 1}" width="{w - 2}" height="{h - 2}" rx="5.5" fill="url(#glow-{name})"/>'
     )
 
-    leg_x = 245
-    leg_y0 = 98
-    leg_y = leg_y0
-    for lang, size in top_all:
-        pct = size / total_all
-        line1, line2 = split_language_name(lang)  
-        ly = leg_y
-        color = _lang_color(lang)
-        pat_id = pattern_assignment.get(lang)
-        
-        parts.append(
-            f'<g class="fade-in">'
-            f'<rect x="{leg_x}" y="{ly+2}" width="10" height="10" rx="1" fill="{color}" />'
-        )
-        if pat_id:
-            parts.append(
-                f'<rect x="{leg_x}" y="{ly+2}" width="10" height="10" rx="1" fill="url(#{pat_id})" '
-                f'stroke="var(--text-muted)" stroke-width="0.25"/>'
-            )
 
-        parts.append(
-            f'<text x="{leg_x+18}" y="{ly+10}" '
-            f'class="font-sans label-text">{html.escape(line1)}</text>'
-        )
+def _text(x: float, y: float, text: str, cls: str, end: bool = False, extra: str = "") -> str:
+    anchor = ' text-anchor="end"' if end else ""
+    return f'<text x="{x:g}" y="{y:g}" class="{cls}"{anchor}{extra}>{html.escape(text)}</text>'
 
-        if line2:
-            parts.append(
-                f'<text x="{leg_x+18}" y="{ly+23}" '
-                f'class="font-sans label-text">{html.escape(line2)}</text>'
-            )
 
-        parts.append(
-            f'<text x="390" y="{ly+16 if line2 else ly+10}" '
-            f'text-anchor="end" '
-            f'class="font-mono val-text">{pct*100:.1f}%</text>'
-        )
+def _swatch(shape: str, color: str, pattern: str | None, paint: str = "fill") -> str:
+    """Draw a shape in the language color, then its pattern on top."""
+    out = shape.replace("/>", f' style="{paint}: {color}"/>')
+    if pattern:
+        out += shape.replace("/>", f' {paint}="url(#p-{pattern})"/>')
+    return out
 
-        parts.append("</g>")
 
-        if line2:
-            leg_y += 38
-        else:
-            leg_y += 26
+def _row(x: float, y: float, w: float, lang: str, share: float, color: str, pattern: str | None) -> str:
+    name = lang if len(lang) <= 18 else lang[:17] + "…"
+    return (
+        _swatch(f'<rect x="{x:g}" y="{y - 11.5:g}" width="14" height="14" rx="3.5"/>', color, pattern)
+        + _text(x + 22, y, name, "name")
+        + _text(x + w, y, f"{share * 100:.1f}%", "muted", end=True)
+    )
 
-    # ── Vertical Divider ──────────────────────────────────────────────────────
-    parts.append(f'<line x1="400" y1="55" x2="400" y2="295" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3" />')
 
-    # ── Right Column: Recent Activity ─────────────────────────────────────────
-    parts.append(f'<text x="420" y="68" class="font-serif sub-title">II. RECENT ACTIVITY (LAST {days_back} DAYS)</text>')
+def _bar(x: float, y: float, w: float, h: float, shares: list[tuple[str, float]],
+         colors: dict[str, str], patterns: dict[str, str]) -> str:
+    """Stacked bar with a gap between languages."""
+    out, pos = [f'<clipPath id="bar"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2:g}"/></clipPath>'], x
+    out.append('<g clip-path="url(#bar)">')
+    if not shares:
+        out.append(f'<rect class="track" x="{x}" y="{y}" width="{w}" height="{h}"/>')
+    for i, (lang, share) in enumerate(shares):
+        gap = 2 if i < len(shares) - 1 else 0
+        out.append(_swatch(
+            f'<rect x="{pos:.2f}" y="{y}" width="{max(1, w * share - gap):.2f}" height="{h}"/>',
+            colors[lang], patterns.get(lang),
+        ))
+        pos += w * share
+    return "".join(out) + "</g>"
 
-    for p in [0.0, 0.25, 0.50, 0.75, 1.0]:
-        gx = grid_x0 + grid_w * p
-        parts.append(f'<line x1="{gx}" y1="85" x2="{gx}" y2="292" stroke="var(--grid)" stroke-width="0.75" />')
-        if p in [0.0, 0.5, 1.0]:
-            parts.append(f'<text x="{gx}" y="80" text-anchor="middle" class="font-mono val-text" style="font-size: 9px;">{int(p*100)}%</text>')
 
-    bar_y0 = 102
-    row_h = 36
-    bar_h = 12
-    for i, (lang, size) in enumerate(top_recent):
-        pct = size / total_recent
-        by = bar_y0 + i * row_h
-        bw = max(2, pct * grid_w)
-        aria = html.escape(f"{lang}: {pct*100:.1f}%")
-        color = _lang_color(lang)
-        pat_id = pattern_assignment.get(lang)
-        
-        parts.append(
-            f'<g>'
-            f'<text x="420" y="{by + 10}" text-anchor="start" class="font-sans label-text">{html.escape(lang)}</text>'
-            f'<text x="555" y="{by + 10}" text-anchor="end" class="font-mono val-text fade-in">{pct*100:.1f}%</text>'
-            f'<rect class="bar-{i}" x="{grid_x0}" y="{by}" width="{bw:.2f}" height="{bar_h}" rx="1" fill="{color}" />'
-        )
-        if pat_id:
-            parts.append(
-                f'<rect class="bar-pattern-{i}" x="{grid_x0}" y="{by}" width="{bw:.2f}" height="{bar_h}" rx="1" fill="url(#{pat_id})" '
-                f'role="img" aria-label="{aria}" tabindex="0">'
-                f'<title>{aria}</title>'
-                f'</rect>'
-            )
-        parts.append(f'</g>')
+def _ring(cx: float, cy: float, r: float, thickness: float, shares: list[tuple[str, float]],
+          colors: dict[str, str], patterns: dict[str, str]) -> str:
+    """Ring drawn clockwise from 12 o'clock; the full circle is 100%."""
+    if len(shares) <= 1:
+        circle = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke-width="{thickness}"/>'
+        if not shares:
+            return circle.replace("/>", ' class="track-line"/>')
+        return _swatch(circle, colors[shares[0][0]], patterns.get(shares[0][0]), "stroke")
+    point = lambda a: f"{cx + r * math.sin(a):.2f},{cy - r * math.cos(a):.2f}"
+    out, angle = [], 0.0
+    for lang, share in shares:
+        sweep = 2 * math.pi * share
+        gap = min(1.2 / r, sweep / 4)
+        out.append(_swatch(
+            f'<path d="M{point(angle + gap)}A{r},{r} 0 {int(sweep - 2 * gap > math.pi)} 1 {point(angle + sweep - gap)}" '
+            f'fill="none" stroke-width="{thickness}"/>',
+            colors[lang], patterns.get(lang), "stroke",
+        ))
+        angle += sweep
+    return "".join(out)
 
-    # ── Footer ────────────────────────────────────────────────────────────────
-    parts.append(f'<line x1="15" y1="315" x2="785" y2="315" stroke="var(--border)" stroke-width="0.75" />')
-    note_txt = f"* Note: All-time language distribution is measured by bytes of code. Recent activity reflects repositories pushed to within the last {days_back} days."
-    parts.append(f'<text x="15" y="333" class="font-serif note-text" style="font-style: italic;">{html.escape(note_txt)}</text>')
-    parts.append(f'<text x="785" y="333" text-anchor="end" class="font-serif note-text">Source: GitHub API</text>')
-    parts.append(f'<line x1="15" y1="346" x2="785" y2="346" stroke="var(--border)" stroke-width="1.5" />')
 
-    parts.append("</svg>")
+def _squares(color: str) -> str:
+    """Decorative contribution squares fading in toward the top-right corner."""
+    rng = random.Random(8)  # fixed seed: the pattern never changes between runs
+    out = []
+    for col in range(15):
+        for row in range(8):
+            if rng.random() < (col + 4 - row) / 18:
+                out.append(
+                    f'<rect x="{289 + col * 14.2:.1f}" y="{22 + row * 14.2:.1f}" width="11.5" height="11.5" rx="2" '
+                    f'opacity="{rng.choice([.16, .3, .5, .8])}"/>'
+                )
+    return f'<g style="fill: {color}">{"".join(out)}</g>'
 
-    with open(outpath, "w") as f:
-        f.write("\n".join(parts))
+
+def make_unified_svg(counts_all: dict, counts_recent: dict, outpath: str, days_back: int = 90) -> None:
+    def to_shares(counts: dict) -> list[tuple[str, float]]:
+        total = sum(counts.values())
+        return [(lang, size / total) for lang, size in _top_items(counts)] if total else []
+
+    overall, recent = to_shares(counts_all), to_shares(counts_recent)
+    langs = list(dict.fromkeys([lang for lang, _ in overall + recent] + ["Other"]))
+    colors, light_vars, dark_vars = _color_vars(langs)
+    patterns = _assign_patterns(langs)
+
+    def describe(shares: list[tuple[str, float]]) -> str:
+        return ", ".join(f"{lang} {share * 100:.1f}%" for lang, share in shares) or "no data"
+
+    desc = f"Last {days_back} days: {describe(recent)}. All time: {describe(overall)}."
+
+    # ── recent languages: headline and stacked bar ──
+    accent = colors[recent[0][0]] if recent else colors["Other"]
+    main = [_card("main", MAIN, (430, 20, 330), accent), _squares(accent)]
+    main.append(_text(32, 46, f"Last {days_back} days", "muted small"))
+    headline = recent[0][0] if recent else "No activity"
+    size = min(48, 390 / (0.62 * len(headline)))
+    main.append(_text(31, 100, headline, "headline", extra=f' style="font-size: {size:.0f}px"'))
+    if recent:
+        main.append(_text(32, 130, f"{recent[0][1] * 100:.1f}%", "value"))
+    main.append(_bar(32, 162, 452, 20, recent, colors, patterns))
+    for i, (lang, share) in enumerate(recent):
+        main.append(_row(32 + i % 2 * 236, 216 + i // 2 * 30, 216, lang, share, colors[lang], patterns.get(lang)))
+
+    # ── overall languages: ring ──
+    side = [_card("side", SIDE, (654, 86, 170), colors[overall[0][0]] if overall else colors["Other"])]
+    side.append(_text(536, 46, "All time", "muted small"))
+    side.append(_ring(654, 88, 45, 17, overall, colors, patterns))
+    for i, (lang, share) in enumerate(overall):
+        side.append(_row(536, 169 + i * 23.5, 236, lang, share, colors[lang], patterns.get(lang)))
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="t d">
+<title id="t">Language distribution</title>
+<desc id="d">{html.escape(desc)}</desc>
+<style>
+  :root {{ --fg: #1f2328; --muted: #59636e; --bg: #ffffff; --border: #d1d9e0; --track: #eff2f5; --glow: .3; {light_vars} }}
+  @media (prefers-color-scheme: dark) {{
+    :root {{ --fg: #f0f6fc; --muted: #9198a1; --bg: #0d1117; --border: #3d444d; --track: #21262d; --glow: .46; {dark_vars} }}
+  }}
+  text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 14px; }}
+  .card {{ fill: var(--bg); stroke: var(--border); }}
+  .glow-main {{ opacity: var(--glow); }}
+  .glow-side {{ opacity: calc(var(--glow) * .7); }}
+  .track {{ fill: var(--track); }}
+  .track-line {{ stroke: var(--track); }}
+  .headline {{ font-weight: 700; letter-spacing: -.01em; fill: var(--fg); }}
+  .value {{ font-size: 18px; font-weight: 600; fill: var(--fg); }}
+  .name {{ font-weight: 600; fill: var(--fg); }}
+  .muted {{ fill: var(--muted); }}
+  .small {{ font-size: 13px; }}
+</style>
+<defs>{_pattern_defs(list(patterns.values()))}</defs>
+{"".join(main)}
+{"".join(side)}
+</svg>
+"""
+    with open(outpath, "w", encoding="utf-8") as f:
+        f.write(svg)
 
 # ── GitHub API ─────────────────────────────────────────────────────────────────
 
